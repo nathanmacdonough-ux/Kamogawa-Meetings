@@ -1,0 +1,641 @@
+:root {
+  --bg: #f2ede2;
+  --surface: #e8e1d3;
+  --surface-2: #dfd7c5;
+  --ink: #141413;
+  --ink-muted: #4a4740;
+  --ink-dim: #757066;
+
+  --red: #b93b32;
+  --blue: #2c5f8a;
+  --yellow: #d19c26;
+
+  --red-soft: rgba(185, 59, 50, 0.14);
+  --blue-soft: rgba(44, 95, 138, 0.14);
+  --yellow-soft: rgba(209, 156, 38, 0.22);
+
+  --display: 'DM Sans', sans-serif;
+  --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: var(--sans);
+}
+
+html.dark {
+  --bg: #141413;
+  --surface: #1e1d1b;
+  --surface-2: #282623;
+  --ink: #f2ede2;
+  --ink-muted: #bdb7aa;
+  --ink-dim: #8a8479;
+  --red-soft: rgba(185, 59, 50, 0.25);
+  --blue-soft: rgba(44, 95, 138, 0.25);
+  --yellow-soft: rgba(209, 156, 38, 0.25);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--sans);
+  background-color: var(--bg);
+  color: var(--ink);
+  line-height: 1.45;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-bottom: 76px;
+}
+
+/* Bauhaus Masthead — Color-blocked, no outlines */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg);
+}
+
+.top-bar-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #f8f5ed;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-family: var(--display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.brand-sub {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.wol-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--yellow);
+  border: none;
+  color: #141413;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.desktop-nav {
+  display: none;
+}
+
+/* Main Content */
+.main-content {
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Horizontal Week Strip — Flat Color Blocks */
+.week-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.week-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.week-pill {
+  flex: 0 0 auto;
+  background: var(--surface);
+  border: none;
+  border-radius: 14px;
+  padding: 10px 14px;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.week-pill.active {
+  background: var(--blue);
+  color: #f8f5ed;
+}
+
+.week-pill-date {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.week-pill-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+/* Signed-in Strip */
+.my-strip {
+  background: var(--yellow);
+  color: #141413;
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.my-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #141413;
+  color: var(--yellow);
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.my-strip-name {
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.my-strip-parts {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.signout-btn {
+  background: #141413;
+  border: none;
+  color: #f8f5ed;
+  padding: 6px 12px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Bauhaus Color-Block Composition */
+.bento-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.bento-card {
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 22px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: transform 0.18s ease;
+}
+
+.bento-card.midweek::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: linear-gradient(180deg, var(--blue) 0% 40%, var(--yellow) 40% 70%, var(--red) 70% 100%);
+}
+
+.bento-card.weekend::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--red);
+}
+
+/* Geometric Bauhaus Shapes integrated into the cards */
+.bento-card.midweek::after {
+  content: "";
+  position: absolute;
+  right: -28px;
+  top: -28px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  pointer-events: none;
+}
+
+.bento-card.weekend::after {
+  content: "";
+  position: absolute;
+  right: -20px;
+  bottom: -30px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: var(--red-soft);
+  pointer-events: none;
+}
+
+.watermark-num {
+  position: absolute;
+  right: 16px;
+  top: 14px;
+  font-family: var(--display);
+  font-size: 3.6rem;
+  font-weight: 800;
+  color: var(--red-soft);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.bento-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pill-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: #f8f5ed;
+}
+
+.pill-badge.teal { background: var(--blue); }
+.pill-badge.indigo { background: var(--red); }
+
+.bento-date {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.bento-title {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.bento-sub {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+/* Flat Color-Block Stage Grid (No Outlines) */
+.stage-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.stage-chip {
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.stage-chip.mine {
+  background: var(--yellow);
+  color: #141413;
+}
+
+.stage-chip.mine .stage-role {
+  color: #141413;
+  opacity: 0.75;
+}
+
+.stage-role {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.stage-name {
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin-top: 3px;
+}
+
+.bento-action {
+  background: var(--ink);
+  color: var(--bg);
+  border: none;
+  border-radius: 999px;
+  padding: 12px 18px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+/* Bauhaus Program Sections — Flat Color Headers + Geometric Part Rows */
+.timeline-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timeline-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 11px 16px;
+  border-radius: 14px;
+  color: #f8f5ed;
+}
+
+.timeline-label.teal { background: var(--blue); }
+.timeline-label.amber { background: var(--yellow); color: #141413; }
+.timeline-label.crimson { background: var(--red); }
+.timeline-label.indigo { background: var(--ink); color: var(--bg); }
+
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.timeline-item {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.tl-num-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 0.74rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+
+.timeline-item.highlighted {
+  background: var(--yellow);
+  color: #141413;
+}
+
+.timeline-item.highlighted .tl-person {
+  color: #141413;
+}
+
+.tl-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.tl-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.tl-time {
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--surface-2);
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.tl-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tl-person {
+  font-size: 1rem;
+  color: var(--blue);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+html.dark .tl-person {
+  color: #6ea8da;
+}
+
+.tl-hall {
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--surface-2);
+  padding: 2px 8px;
+}
+
+/* Sign In */
+.search-input {
+  width: 100%;
+  background: var(--surface);
+  border: none;
+  padding: 13px 15px;
+  color: var(--ink);
+  font-size: 0.94rem;
+  font-family: inherit;
+  font-weight: 600;
+  outline: none;
+}
+
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.person-chip {
+  background: var(--surface);
+  border: none;
+  border-radius: 16px;
+  padding: 13px;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.person-chip:hover {
+  transform: translateY(-1px);
+  background: var(--surface-2);
+}
+
+.person-avatar-mini {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.person-chip.active .person-avatar-mini {
+  background: #141413;
+  color: var(--yellow);
+}
+
+.person-chip.active {
+  background: var(--yellow);
+  color: #141413;
+}
+
+.person-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.person-count {
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+/* Flat Color-Block Bottom Bar */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: calc(64px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.bottom-nav-btn {
+  background: none;
+  border: none;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.bottom-nav-btn.active {
+  background: var(--yellow);
+  color: #141413;
+}
+
+@media (min-width: 768px) {
+  .app-shell { padding-bottom: 40px; }
+  .bottom-nav { display: none; }
+  .desktop-nav {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 16px 12px;
+    display: flex;
+    gap: 6px;
+  }
+  .nav-btn {
+    background: var(--surface);
+    border: none;
+    color: var(--ink);
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .nav-btn.active {
+    background: var(--yellow);
+    color: #141413;
+  }
+  .bento-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
