@@ -85,9 +85,9 @@ body {
 }
 
 .brand-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
   overflow: hidden;
   background: transparent;
   display: block;
@@ -103,11 +103,11 @@ body {
 
 .brand-title {
   font-family: var(--display);
-  font-size: 1.15rem;
+  font-size: clamp(1.18rem, 4.6vw, 1.42rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   text-transform: uppercase;
-  line-height: 1.1;
+  line-height: 1.08;
   white-space: nowrap;
 }
 
@@ -121,20 +121,18 @@ body {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
-.wol-pill {
+.wol-pill,
+.icon-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 7px 13px;
+  justify-content: center;
+  height: 42px;
   border-radius: 999px;
-  background: var(--yellow);
   border: none;
-  color: #141413;
-  font-size: 0.74rem;
   font-family: inherit;
   font-weight: 700;
   text-decoration: none;
@@ -142,11 +140,27 @@ body {
   transition: transform 0.14s ease, background-color 0.16s ease, color 0.16s ease;
 }
 
-.wol-pill:hover {
+.wol-pill {
+  gap: 6px;
+  padding: 0 16px;
+  background: var(--yellow);
+  color: #141413;
+  font-size: 0.85rem;
+}
+
+.icon-pill {
+  width: 42px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.wol-pill:hover,
+.icon-pill:hover {
   transform: translateY(-1px);
 }
 
-.wol-pill:active {
+.wol-pill:active,
+.icon-pill:active {
   transform: scale(0.97);
 }
 
@@ -848,16 +862,6 @@ body {
 .bottom-nav-btn.active {
   background: var(--yellow);
   color: #141413;
-}
-
-@media (max-width: 480px) {
-  .brand-title {
-    font-size: 0.96rem;
-  }
-  .wol-pill {
-    padding: 6px 10px;
-    font-size: 0.7rem;
-  }
 }
 
 @media (min-width: 768px) {
