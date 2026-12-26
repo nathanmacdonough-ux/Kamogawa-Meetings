@@ -1,20 +1,31 @@
-const CACHE_NAME = "kyoto-english-v20261226e";
+const CACHE_NAME = "kyoto-english-v20261226f";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=20261226e",
-  "./app.js?v=20261226e",
-  "./data.js?v=20261226e",
-  "./icon.png?v=20261226e",
-  "./icon-dark.png?v=20261226e",
-  "./icon-192.png?v=20261226e",
-  "./manifest.json?v=20261226e",
+  "./styles.css?v=20261226f",
+  "./app.js?v=20261226f",
+  "./data.js?v=20261226f",
+  "./icon.png?v=20261226f",
+  "./icon-dark.png?v=20261226f",
+  "./icon-192.png?v=20261226f",
+  "./manifest.json?v=20261226f",
 ];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+    caches
+      .open(CACHE_NAME)
+      .then((cache) =>
+        Promise.all(
+          CORE_ASSETS.map((url) =>
+            fetch(url, { cache: "no-store" })
+              .then((res) => (res && res.ok ? cache.put(url, res) : null))
+              .catch(() => {})
+          )
+        )
+      )
+      .catch(() => {})
   );
 });
 
@@ -27,13 +38,16 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Network-first so phones always grab the latest GitHub Pages update immediately
+// Bypass browser HTTP cache on same-origin GETs so GitHub Pages updates appear immediately
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const isSameOrigin = event.request.url.startsWith(self.location.origin);
+  if (!isSameOrigin) return;
+
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-store" })
       .then((response) => {
-        if (response && response.ok && event.request.url.startsWith(self.location.origin)) {
+        if (response && response.ok) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }
