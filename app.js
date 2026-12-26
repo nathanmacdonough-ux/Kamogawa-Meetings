@@ -1,4 +1,4 @@
-import { CONGREGATION_NAME, MIDWEEK_MEETINGS, WEEKEND_MEETINGS } from "./data.js";
+import { CONGREGATION_NAME, MIDWEEK_MEETINGS, WEEKEND_MEETINGS } from "./data.js?v=20261226";
 
 function toIsoDate(date) {
   const y = date.getFullYear();
