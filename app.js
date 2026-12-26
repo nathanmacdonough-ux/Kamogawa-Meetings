@@ -1,4 +1,4 @@
-import { CONGREGATION_NAME, MIDWEEK_MEETINGS, WEEKEND_MEETINGS } from "./data.js?v=20261226g";
+import { CONGREGATION_NAME, MIDWEEK_MEETINGS, WEEKEND_MEETINGS } from "./data.js?v=20261226h";
 
 function toIsoDate(date) {
   const y = date.getFullYear();
@@ -792,7 +792,7 @@ function applyTheme(dark) {
   }
   const brandIconImg = document.getElementById("brand-icon-img");
   if (brandIconImg) {
-    brandIconImg.src = dark ? "icon-dark.png?v=20261226g" : "icon.png?v=20261226g";
+    brandIconImg.src = dark ? "icon-dark.png?v=20261226h" : "icon.png?v=20261226h";
   }
   if (themeMetaEl) {
     themeMetaEl.setAttribute("content", dark ? "#1f1e1c" : "#f5ebd9");
@@ -814,7 +814,7 @@ if ("serviceWorker" in navigator) {
 
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("./sw.js?v=20261226g", { updateViaCache: "none" })
+      .register("./sw.js?v=20261226h", { updateViaCache: "none" })
       .then((reg) => {
         reg.update().catch(() => {});
         document.addEventListener("visibilitychange", () => {
@@ -879,6 +879,28 @@ function attachEvents() {
   bindPersonChips();
 }
 
+const headerDateEl = document.getElementById("header-date");
+
+function getHeaderDateText() {
+  const week = WEEKS[state.weekIndex];
+  if (!week) return "";
+  if (state.activeTab === "midweek") return formatShortDate(week.midweek.date);
+  if (state.activeTab === "weekend") return formatShortDate(week.weekend.date);
+  if (state.activeTab === "home") return formatShortDate(week.midweek.date);
+  return "";
+}
+
+function updateHeaderDate() {
+  if (!headerDateEl) return;
+  const text = getHeaderDateText();
+  headerDateEl.textContent = text;
+  const show = Boolean(text) && window.scrollY > 70;
+  headerDateEl.classList.toggle("visible", show);
+  headerDateEl.setAttribute("aria-hidden", String(!show));
+}
+
+window.addEventListener("scroll", updateHeaderDate, { passive: true });
+
 function render() {
   const prevStrip = mainEl.querySelector(".week-strip");
   const prevScrollLeft = prevStrip ? prevStrip.scrollLeft : null;
@@ -899,6 +921,8 @@ function render() {
     restoreWeekStripScroll(prevScrollLeft, !hasCenteredInitialWeek);
     hasCenteredInitialWeek = true;
   }
+
+  updateHeaderDate();
 }
 
 // One-time global listeners
