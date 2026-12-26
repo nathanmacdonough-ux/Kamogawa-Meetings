@@ -1,14 +1,14 @@
-const CACHE_NAME = "kyoto-english-v20261226d";
+const CACHE_NAME = "kyoto-english-v20261226e";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=20261226d",
-  "./app.js?v=20261226d",
-  "./data.js?v=20261226d",
-  "./icon.png?v=20261226d",
-  "./icon-dark.png?v=20261226d",
-  "./icon-192.png?v=20261226d",
-  "./manifest.json?v=20261226d",
+  "./styles.css?v=20261226e",
+  "./app.js?v=20261226e",
+  "./data.js?v=20261226e",
+  "./icon.png?v=20261226e",
+  "./icon-dark.png?v=20261226e",
+  "./icon-192.png?v=20261226e",
+  "./manifest.json?v=20261226e",
 ];
 
 self.addEventListener("install", (event) => {

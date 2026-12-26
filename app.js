@@ -1,4 +1,4 @@
-import { CONGREGATION_NAME, MIDWEEK_MEETINGS, WEEKEND_MEETINGS } from "./data.js?v=20261226d";
+import { CONGREGATION_NAME, MIDWEEK_MEETINGS, WEEKEND_MEETINGS } from "./data.js?v=20261226e";
 
 function toIsoDate(date) {
   const y = date.getFullYear();
@@ -792,7 +792,7 @@ function applyTheme(dark) {
   }
   const brandIconImg = document.getElementById("brand-icon-img");
   if (brandIconImg) {
-    brandIconImg.src = dark ? "icon-dark.png?v=20261226d" : "icon.png?v=20261226d";
+    brandIconImg.src = dark ? "icon-dark.png?v=20261226e" : "icon.png?v=20261226e";
   }
   if (themeMetaEl) {
     themeMetaEl.setAttribute("content", dark ? "#1f1e1c" : "#f5ebd9");
@@ -801,7 +801,7 @@ function applyTheme(dark) {
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js?v=20261226d").catch(() => {});
+    navigator.serviceWorker.register("./sw.js?v=20261226e").catch(() => {});
   });
 }
 
