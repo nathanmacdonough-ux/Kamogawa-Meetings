@@ -1,10 +1,10 @@
 :root {
-  --bg: #f2ede2;
-  --surface: #e8e1d3;
-  --surface-2: #dfd7c5;
+  --bg: #f5ebd9;
+  --surface: #ebdfc9;
+  --surface-2: #e1d2b6;
   --ink: #141413;
-  --ink-muted: #4a4740;
-  --ink-dim: #757066;
+  --ink-muted: #4a463d;
+  --ink-dim: #756e62;
 
   --red: #b93b32;
   --blue: #2c5f8a;
@@ -22,15 +22,15 @@
 }
 
 html.dark {
-  --bg: #141413;
-  --surface: #1e1d1b;
-  --surface-2: #282623;
-  --ink: #f2ede2;
-  --ink-muted: #bdb7aa;
-  --ink-dim: #8a8479;
-  --blue-text: #7cb6e8;
+  --bg: #1f1e1c;
+  --surface: #292724;
+  --surface-2: #34312d;
+  --ink: #f5ebd9;
+  --ink-muted: #c2bbb0;
+  --ink-dim: #928b80;
+  --blue-text: #a589d9;
   --red-soft: rgba(185, 59, 50, 0.26);
-  --blue-soft: rgba(124, 182, 232, 0.2);
+  --blue-soft: rgba(124, 95, 181, 0.24);
   --yellow-soft: rgba(209, 156, 38, 0.25);
 }
 
@@ -102,13 +102,26 @@ body {
 }
 
 .brand-title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   font-family: var(--display);
-  font-size: clamp(1.18rem, 4.6vw, 1.42rem);
   font-weight: 800;
-  letter-spacing: -0.02em;
   text-transform: uppercase;
-  line-height: 1.08;
-  white-space: nowrap;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+}
+
+.brand-line-top {
+  font-size: 1.42rem;
+  color: var(--ink);
+}
+
+.brand-line-bottom {
+  font-size: 1.02rem;
+  color: var(--blue-text);
+  letter-spacing: 0.04em;
+  margin-top: 2px;
 }
 
 .brand-sub {
