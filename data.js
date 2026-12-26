@@ -770,7 +770,7 @@ export const WEEKEND_MEETINGS = [
     id: "2027-01-03",
     date: "2027/01/03",
     talkNum: "73",
-    talkTitle: "Acquiring “a Heart of Wisdom”",
+    talkTitle: "Acquiring “a\u00a0Heart of Wisdom”",
     wtTitle: "Build Your Faith on a Solid Foundation",
     openingSong: "",
     speaker: "Katsu Nakajima",

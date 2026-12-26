@@ -1,4 +1,4 @@
-import { CONGREGATION_NAME, MIDWEEK_MEETINGS, WEEKEND_MEETINGS } from "./data.js?v=20261226f";
+import { CONGREGATION_NAME, MIDWEEK_MEETINGS, WEEKEND_MEETINGS } from "./data.js?v=20261226g";
 
 function toIsoDate(date) {
   const y = date.getFullYear();
@@ -792,7 +792,7 @@ function applyTheme(dark) {
   }
   const brandIconImg = document.getElementById("brand-icon-img");
   if (brandIconImg) {
-    brandIconImg.src = dark ? "icon-dark.png?v=20261226f" : "icon.png?v=20261226f";
+    brandIconImg.src = dark ? "icon-dark.png?v=20261226g" : "icon.png?v=20261226g";
   }
   if (themeMetaEl) {
     themeMetaEl.setAttribute("content", dark ? "#1f1e1c" : "#f5ebd9");
@@ -814,7 +814,7 @@ if ("serviceWorker" in navigator) {
 
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("./sw.js?v=20261226f", { updateViaCache: "none" })
+      .register("./sw.js?v=20261226g", { updateViaCache: "none" })
       .then((reg) => {
         reg.update().catch(() => {});
         document.addEventListener("visibilitychange", () => {
