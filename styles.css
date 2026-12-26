@@ -876,7 +876,7 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--surface);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 
 .bottom-nav-btn {
@@ -888,9 +888,10 @@ body {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 700;
   text-transform: uppercase;
+  text-decoration: none;
   font-family: inherit;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -921,6 +922,7 @@ body {
     font-family: inherit;
     font-weight: 700;
     text-transform: uppercase;
+    text-decoration: none;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
   }
