@@ -44,7 +44,7 @@ const themeBtn = document.getElementById("theme-toggle");
 
 if (CONGREGATION_NAME) {
   if (congNameEl) congNameEl.textContent = CONGREGATION_NAME;
-  document.title = `Congregation Meetings — ${CONGREGATION_NAME}`;
+  document.title = "Kyoto Kamogawa Congregation Meeting";
 }
 
 const MONTH_ABBR = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
