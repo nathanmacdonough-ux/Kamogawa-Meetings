@@ -1014,3 +1014,21 @@ body {
   opacity: 0.55;
   font-weight: 600;
 }
+
+.next-tag {
+  display: inline-block;
+  background: #141413;
+  color: var(--yellow);
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.timeline-item.completed {
+  opacity: 0.62;
+}

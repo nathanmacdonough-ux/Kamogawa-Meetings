@@ -116,42 +116,55 @@ function getAllPeople() {
     .map(([name, count]) => ({ name, count }));
 }
 
+function isWeekendNext() {
+  const day = new Date().getDay();
+  return day === 4 || day === 5 || day === 6 || day === 0;
+}
+
 function getPersonAssignments(name) {
   const results = [];
   const match = (s) => s && s.toLowerCase().includes(name.toLowerCase());
   MIDWEEK_MEETINGS.forEach((m) => {
-    if (match(m.chairman)) results.push({ date: m.date, type: "Midweek", role: "Chairman" });
-    if (match(m.openingPrayer)) results.push({ date: m.date, type: "Midweek", role: "Opening Prayer" });
-    if (match(m.closingPrayer)) results.push({ date: m.date, type: "Midweek", role: "Closing Prayer" });
+    if (match(m.chairman)) results.push({ isoDate: m.id, date: m.date, type: "Midweek", role: "Chairman" });
+    if (match(m.openingPrayer)) results.push({ isoDate: m.id, date: m.date, type: "Midweek", role: "Opening Prayer" });
+    if (match(m.closingPrayer)) results.push({ isoDate: m.id, date: m.date, type: "Midweek", role: "Closing Prayer" });
     [...m.treasures, ...m.ministry, ...m.living].forEach((p) => {
       if (p.title === "Congregation Bible Study") {
         const cbs = parseCbs(p.assignee);
         if (cbs) {
-          if (match(cbs.conductor)) results.push({ date: m.date, type: "Midweek", role: `${p.title} — Conductor (${p.duration})` });
-          if (match(cbs.reader)) results.push({ date: m.date, type: "Midweek", role: `${p.title} — Reader (${p.duration})` });
+          if (match(cbs.conductor)) results.push({ isoDate: m.id, date: m.date, type: "Midweek", role: `${p.title} — Conductor (${p.duration})` });
+          if (match(cbs.reader)) results.push({ isoDate: m.id, date: m.date, type: "Midweek", role: `${p.title} — Reader (${p.duration})` });
           return;
         }
       }
-      if (match(p.assignee)) results.push({ date: m.date, type: "Midweek", role: `${p.title} (${p.duration})` });
+      if (match(p.assignee)) results.push({ isoDate: m.id, date: m.date, type: "Midweek", role: `${p.title} (${p.duration})` });
     });
     if (m.duties) {
       Object.entries(DUTY_LABELS).forEach(([key, label]) => {
-        if (match(m.duties[key])) results.push({ date: m.date, type: "Midweek Duty", role: label });
+        if (match(m.duties[key])) results.push({ isoDate: m.id, date: m.date, type: "Midweek Duty", role: label });
       });
     }
   });
   WEEKEND_MEETINGS.forEach((w) => {
-    if (match(w.speaker)) results.push({ date: w.date, type: "Weekend", role: `Public Talk: ${w.talkTitle}` });
-    if (match(w.chairman)) results.push({ date: w.date, type: "Weekend", role: "Weekend Chairman" });
-    if (match(w.wtReader)) results.push({ date: w.date, type: "Weekend", role: "Watchtower Reader" });
-    if (match(w.awaySpeakers)) results.push({ date: w.date, type: "Weekend", role: `Away Speaker: ${w.awaySpeakers}` });
+    if (match(w.speaker)) results.push({ isoDate: w.id, date: w.date, type: "Weekend", role: `Public Talk: ${w.talkTitle}` });
+    if (match(w.chairman)) results.push({ isoDate: w.id, date: w.date, type: "Weekend", role: "Weekend Chairman" });
+    if (match(w.wtReader)) results.push({ isoDate: w.id, date: w.date, type: "Weekend", role: "Watchtower Reader" });
+    if (match(w.awaySpeakers)) results.push({ isoDate: w.id, date: w.date, type: "Weekend", role: `Away Speaker: ${w.awaySpeakers}` });
     if (w.duties) {
       Object.entries(DUTY_LABELS).forEach(([key, label]) => {
-        if (match(w.duties[key])) results.push({ date: w.date, type: "Weekend Duty", role: label });
+        if (match(w.duties[key])) results.push({ isoDate: w.id, date: w.date, type: "Weekend Duty", role: label });
       });
     }
   });
-  return results.sort((a, b) => a.date.localeCompare(b.date));
+  return results.sort((a, b) => a.isoDate.localeCompare(b.isoDate));
+}
+
+function getSplitAssignments(name) {
+  const todayId = toIsoDate(new Date());
+  const all = getPersonAssignments(name);
+  const upcoming = all.filter((a) => a.isoDate >= todayId);
+  const completed = all.filter((a) => a.isoDate < todayId).reverse();
+  return { upcoming, completed };
 }
 
 function renderWeekStrip() {
@@ -183,25 +196,29 @@ function renderSignedInStrip(week) {
   const weekParts = [];
   const mw = week.midweek;
   const we = week.weekend;
+  const isCurrentWeek = week.id === CURRENT_WEEK_ID;
+  const includeMidweek = !isCurrentWeek || !isWeekendNext();
 
-  if (isMine(mw.chairman)) weekParts.push("Midweek Chairman");
-  if (isMine(mw.openingPrayer)) weekParts.push("Opening Prayer");
-  if (isMine(mw.closingPrayer)) weekParts.push("Closing Prayer");
-  [...mw.treasures, ...mw.ministry, ...mw.living].forEach((p) => {
-    if (p.title === "Congregation Bible Study") {
-      const cbs = parseCbs(p.assignee);
-      if (cbs) {
-        if (isMine(cbs.conductor)) weekParts.push("Bible Study (Conductor)");
-        if (isMine(cbs.reader)) weekParts.push("Bible Study (Reader)");
-        return;
+  if (includeMidweek) {
+    if (isMine(mw.chairman)) weekParts.push("Midweek Chairman");
+    if (isMine(mw.openingPrayer)) weekParts.push("Opening Prayer");
+    if (isMine(mw.closingPrayer)) weekParts.push("Closing Prayer");
+    [...mw.treasures, ...mw.ministry, ...mw.living].forEach((p) => {
+      if (p.title === "Congregation Bible Study") {
+        const cbs = parseCbs(p.assignee);
+        if (cbs) {
+          if (isMine(cbs.conductor)) weekParts.push("Bible Study (Conductor)");
+          if (isMine(cbs.reader)) weekParts.push("Bible Study (Reader)");
+          return;
+        }
       }
-    }
-    if (isMine(p.assignee)) weekParts.push(p.title);
-  });
-  if (mw.duties) {
-    Object.entries(DUTY_LABELS).forEach(([key, label]) => {
-      if (isMine(mw.duties[key])) weekParts.push(`Midweek ${label}`);
+      if (isMine(p.assignee)) weekParts.push(p.title);
     });
+    if (mw.duties) {
+      Object.entries(DUTY_LABELS).forEach(([key, label]) => {
+        if (isMine(mw.duties[key])) weekParts.push(`Midweek ${label}`);
+      });
+    }
   }
   if (we) {
     if (isMine(we.speaker)) weekParts.push("Public Talk");
@@ -215,13 +232,28 @@ function renderSignedInStrip(week) {
     }
   }
 
+  let stripSummary = weekParts.join(" · ");
+  if (!stripSummary) {
+    if (isCurrentWeek) {
+      const { upcoming } = getSplitAssignments(state.signedInUser);
+      if (upcoming.length) {
+        const next = upcoming[0];
+        stripSummary = `Next: ${next.date.slice(5)} · ${next.role}`;
+      } else {
+        stripSummary = "No upcoming parts";
+      }
+    } else {
+      stripSummary = "No parts this week";
+    }
+  }
+
   return `
     <div class="my-strip">
       <div class="my-strip-left">
         <div class="avatar">${escapeHtml(getInitials(state.signedInUser))}</div>
         <div>
           <div class="my-strip-name">${escapeHtml(state.signedInUser)}</div>
-          <div class="my-strip-parts">${weekParts.length ? escapeHtml(weekParts.join(" · ")) : "No parts this week"}</div>
+          <div class="my-strip-parts">${escapeHtml(stripSummary)}</div>
         </div>
       </div>
       <button class="signout-btn" id="quick-signout" type="button">Sign Out</button>
@@ -291,14 +323,13 @@ function renderHome() {
   const mw = week.midweek;
   const we = week.weekend;
   const bibleStudyAssignee = mw.living[mw.living.length - 1]?.assignee || "TBD";
+  const isCurrentWeek = week.id === CURRENT_WEEK_ID;
+  const weekendFirst = isCurrentWeek && isWeekendNext();
 
-  return `
-    ${renderWeekStrip()}
-    ${renderSignedInStrip(week)}
-    <div class="bento-grid">
+  const midweekCard = `
       <section class="bento-card midweek">
         <div class="bento-top">
-          <span class="pill-badge teal">Midweek</span>
+          <span class="pill-badge teal">Midweek${isCurrentWeek && !weekendFirst ? " · Next" : ""}</span>
           <span class="bento-date">${escapeHtml(mw.date)}</span>
         </div>
         <div>
@@ -337,12 +368,13 @@ function renderHome() {
           <span>Open Timeline (${mw.treasures.length + mw.ministry.length + mw.living.length} parts)</span>
           <span>→</span>
         </button>
-      </section>
+      </section>`;
 
+  const weekendCard = `
       <section class="bento-card weekend">
         ${we && we.talkNum ? `<div class="watermark-num">#${escapeHtml(we.talkNum)}</div>` : ""}
         <div class="bento-top">
-          <span class="pill-badge indigo">Weekend</span>
+          <span class="pill-badge indigo">Weekend${weekendFirst ? " · Next" : ""}</span>
           <span class="bento-date">${we ? escapeHtml(we.date) : "TBD"}</span>
         </div>
         ${
@@ -380,7 +412,13 @@ function renderHome() {
         `
             : `<p class="bento-sub">No weekend schedule listed.</p>`
         }
-      </section>
+      </section>`;
+
+  return `
+    ${renderWeekStrip()}
+    ${renderSignedInStrip(week)}
+    <div class="bento-grid">
+      ${weekendFirst ? `${weekendCard}${midweekCard}` : `${midweekCard}${weekendCard}`}
     </div>
   `;
 }
@@ -577,7 +615,9 @@ function renderPeopleGrid() {
 }
 
 function renderSignIn() {
-  const myAssignments = state.signedInUser ? getPersonAssignments(state.signedInUser) : [];
+  const { upcoming, completed } = state.signedInUser
+    ? getSplitAssignments(state.signedInUser)
+    : { upcoming: [], completed: [] };
 
   return `
     <div class="bento-card midweek">
@@ -590,14 +630,42 @@ function renderSignIn() {
         ? `
       <div class="timeline-group">
         <div class="section-header-row">
-          <div class="timeline-label teal">Your Upcoming Parts (${myAssignments.length})</div>
+          <div class="timeline-label teal">Your Upcoming Parts (${upcoming.length})</div>
           <button class="signout-btn" id="signin-page-signout" type="button">Sign Out</button>
         </div>
         <div class="timeline-list">
-          ${myAssignments
+          ${
+            upcoming.length
+              ? upcoming
+                  .map(
+                    (a, idx) => `
+            <div class="timeline-item highlighted">
+              <div class="tl-top">
+                <span class="tl-title">${idx === 0 ? `<span class="next-tag">Next</span>` : ""}${escapeHtml(a.role)}</span>
+                <span class="tl-time">${escapeHtml(a.date)}</span>
+              </div>
+              <div class="tl-bottom">
+                <span class="tl-hall">${escapeHtml(a.type)}</span>
+              </div>
+            </div>
+          `
+                  )
+                  .join("")
+              : `<div class="empty-state">No upcoming parts scheduled.</div>`
+          }
+        </div>
+      </div>
+
+      ${
+        completed.length
+          ? `
+      <div class="timeline-group">
+        <div class="timeline-label indigo">Completed Parts (${completed.length})</div>
+        <div class="timeline-list">
+          ${completed
             .map(
               (a) => `
-            <div class="timeline-item highlighted">
+            <div class="timeline-item completed">
               <div class="tl-top">
                 <span class="tl-title">${escapeHtml(a.role)}</span>
                 <span class="tl-time">${escapeHtml(a.date)}</span>
@@ -611,6 +679,9 @@ function renderSignIn() {
             .join("")}
         </div>
       </div>
+      `
+          : ""
+      }
     `
         : ""
     }
