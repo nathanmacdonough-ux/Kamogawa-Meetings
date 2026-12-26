@@ -1,4 +1,4 @@
-import { CONGREGATION_NAME, MIDWEEK_MEETINGS, WEEKEND_MEETINGS } from "./data.js?v=20261226h";
+import { CONGREGATION_NAME, MIDWEEK_MEETINGS, WEEKEND_MEETINGS } from "./data.js?v=20261226i";
 
 function toIsoDate(date) {
   const y = date.getFullYear();
@@ -85,6 +85,13 @@ function parseCbs(assignee) {
   return { conductor, reader };
 }
 
+function parseMinistryPair(assignee) {
+  if (!assignee || !assignee.includes("&")) return null;
+  const [publisher, assistant] = assignee.split("&").map((s) => s.trim());
+  if (!publisher || !assistant) return null;
+  return { publisher, assistant };
+}
+
 function isMine(assigneeText) {
   if (!state.signedInUser || !assigneeText) return false;
   return assigneeText.toLowerCase().includes(state.signedInUser.toLowerCase());
@@ -155,6 +162,14 @@ function getPersonAssignments(name) {
         if (cbs) {
           if (match(cbs.conductor)) results.push({ isoDate: m.id, date: m.date, type: "Midweek", role: `${p.title} — Conductor (${p.duration})` });
           if (match(cbs.reader)) results.push({ isoDate: m.id, date: m.date, type: "Midweek", role: `${p.title} — Reader (${p.duration})` });
+          return;
+        }
+      }
+      if (m.ministry.includes(p)) {
+        const pair = parseMinistryPair(p.assignee);
+        if (pair) {
+          if (match(pair.publisher)) results.push({ isoDate: m.id, date: m.date, type: "Midweek", role: `${p.title} — Publisher (${p.duration})` });
+          if (match(pair.assistant)) results.push({ isoDate: m.id, date: m.date, type: "Midweek", role: `${p.title} — Assistant (${p.duration})` });
           return;
         }
       }
@@ -230,6 +245,14 @@ function renderSignedInStrip(week) {
         if (cbs) {
           if (isMine(cbs.conductor)) weekParts.push("Bible Study (Conductor)");
           if (isMine(cbs.reader)) weekParts.push("Bible Study (Reader)");
+          return;
+        }
+      }
+      if (mw.ministry.includes(p)) {
+        const pair = parseMinistryPair(p.assignee);
+        if (pair) {
+          if (isMine(pair.publisher)) weekParts.push(`${p.title} (Publisher)`);
+          if (isMine(pair.assistant)) weekParts.push(`${p.title} (Assistant)`);
           return;
         }
       }
@@ -792,7 +815,7 @@ function applyTheme(dark) {
   }
   const brandIconImg = document.getElementById("brand-icon-img");
   if (brandIconImg) {
-    brandIconImg.src = dark ? "icon-dark.png?v=20261226h" : "icon.png?v=20261226h";
+    brandIconImg.src = dark ? "icon-dark.png?v=20261226i" : "icon.png?v=20261226i";
   }
   if (themeMetaEl) {
     themeMetaEl.setAttribute("content", dark ? "#1f1e1c" : "#f5ebd9");
@@ -814,7 +837,7 @@ if ("serviceWorker" in navigator) {
 
   window.addEventListener("load", () => {
     navigator.serviceWorker
-      .register("./sw.js?v=20261226h", { updateViaCache: "none" })
+      .register("./sw.js?v=20261226i", { updateViaCache: "none" })
       .then((reg) => {
         reg.update().catch(() => {});
         document.addEventListener("visibilitychange", () => {
@@ -972,5 +995,48 @@ themeBtn?.addEventListener("click", () => {
   localStorage.setItem(THEME_KEY, next ? "1" : "0");
   applyTheme(next);
 });
+
+// Left-right swipe to switch between bottom menu tabs
+const TAB_ORDER = ["home", "midweek", "weekend", "signin"];
+let touchStartX = 0;
+let touchStartY = 0;
+let touchIgnore = false;
+
+document.addEventListener(
+  "touchstart",
+  (e) => {
+    if (e.touches.length !== 1) {
+      touchIgnore = true;
+      return;
+    }
+    const target = e.target;
+    touchIgnore = Boolean(
+      target.closest?.(".week-strip, input, textarea, select, [data-no-swipe]")
+    );
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  },
+  { passive: true }
+);
+
+document.addEventListener(
+  "touchend",
+  (e) => {
+    if (touchIgnore || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+
+    const currentIdx = TAB_ORDER.indexOf(state.activeTab);
+    if (currentIdx === -1) return;
+    const nextIdx = dx < 0 ? currentIdx + 1 : currentIdx - 1;
+    if (nextIdx < 0 || nextIdx >= TAB_ORDER.length) return;
+
+    state.activeTab = TAB_ORDER[nextIdx];
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  },
+  { passive: true }
+);
 
 render();
