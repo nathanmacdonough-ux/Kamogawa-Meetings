@@ -47,6 +47,27 @@ if (CONGREGATION_NAME) {
   document.title = `Congregation Meetings — ${CONGREGATION_NAME}`;
 }
 
+const MONTH_ABBR = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
+
+function formatDate(dateStr) {
+  if (!dateStr) return "";
+  const m = String(dateStr).match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (!m) return dateStr;
+  const year = Number(m[1]);
+  const month = Number(m[2]) - 1;
+  const day = Number(m[3]);
+  return `${MONTH_ABBR[month] || ""} ${day}, ${year}`;
+}
+
+function formatShortDate(dateStr) {
+  if (!dateStr) return "";
+  const m = String(dateStr).match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (!m) return dateStr;
+  const month = Number(m[2]) - 1;
+  const day = Number(m[3]);
+  return `${MONTH_ABBR[month] || ""} ${day}`;
+}
+
 function escapeHtml(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -171,7 +192,7 @@ function renderWeekStrip() {
   return `
     <div class="week-strip" role="tablist" aria-label="Select Week">
       ${WEEKS.map((w, idx) => {
-        const shortDate = w.midweek.date.slice(5);
+        const shortDate = formatShortDate(w.midweek.date);
         const isCurrent = w.id === CURRENT_WEEK_ID;
         const isActive = idx === state.weekIndex;
         return `
@@ -238,7 +259,7 @@ function renderSignedInStrip(week) {
       const { upcoming } = getSplitAssignments(state.signedInUser);
       if (upcoming.length) {
         const next = upcoming[0];
-        stripSummary = `Next: ${next.date.slice(5)} · ${next.role}`;
+        stripSummary = `Next: ${formatShortDate(next.date)} · ${next.role}`;
       } else {
         stripSummary = "No upcoming parts";
       }
@@ -249,14 +270,14 @@ function renderSignedInStrip(week) {
 
   return `
     <div class="my-strip">
-      <div class="my-strip-left">
-        <div class="avatar">${escapeHtml(getInitials(state.signedInUser))}</div>
-        <div>
-          <div class="my-strip-name">${escapeHtml(state.signedInUser)}</div>
-          <div class="my-strip-parts">${escapeHtml(stripSummary)}</div>
-        </div>
+      <div class="my-strip-text">
+        <div class="my-strip-name">${escapeHtml(state.signedInUser)}</div>
+        <div class="my-strip-parts">${escapeHtml(stripSummary)}</div>
       </div>
-      <button class="signout-btn" id="quick-signout" type="button">Sign Out</button>
+      <div class="my-strip-right">
+        <div class="avatar">${escapeHtml(getInitials(state.signedInUser))}</div>
+        <button class="signout-btn" id="quick-signout" type="button">Sign Out</button>
+      </div>
     </div>
   `;
 }
@@ -330,7 +351,7 @@ function renderHome() {
       <section class="bento-card midweek">
         <div class="bento-top">
           <span class="pill-badge teal">Midweek${isCurrentWeek && !weekendFirst ? " · Next" : ""}</span>
-          <span class="bento-date">${escapeHtml(mw.date)}</span>
+          <span class="bento-date">${escapeHtml(formatDate(mw.date))}</span>
         </div>
         <div>
           <h2 class="bento-title">${escapeHtml(mw.bibleReading)}</h2>
@@ -372,10 +393,9 @@ function renderHome() {
 
   const weekendCard = `
       <section class="bento-card weekend">
-        ${we && we.talkNum ? `<div class="watermark-num">#${escapeHtml(we.talkNum)}</div>` : ""}
         <div class="bento-top">
           <span class="pill-badge indigo">Weekend${weekendFirst ? " · Next" : ""}</span>
-          <span class="bento-date">${we ? escapeHtml(we.date) : "TBD"}</span>
+          <span class="bento-date">${we ? escapeHtml(formatDate(we.date)) : "TBD"}</span>
         </div>
         ${
           we
@@ -533,10 +553,9 @@ function renderWeekend() {
       we
         ? `
       <section class="bento-card weekend">
-        ${we.talkNum ? `<div class="watermark-num">#${escapeHtml(we.talkNum)}</div>` : ""}
         <div class="bento-top">
           <span class="pill-badge indigo">Selected Weekend</span>
-          <span class="bento-date">${escapeHtml(we.date)}</span>
+          <span class="bento-date">${escapeHtml(formatDate(we.date))}</span>
         </div>
         <div>
           <h2 class="bento-title">${escapeHtml(we.talkTitle)}</h2>
@@ -576,7 +595,7 @@ function renderWeekend() {
           <div class="timeline-item ${isMine(w.speaker) || isMine(w.chairman) || isMine(w.wtReader) || isMine(w.awaySpeakers) ? "highlighted" : ""}">
             <div class="tl-top">
               <span class="tl-title">${w.talkNum ? `#${escapeHtml(w.talkNum)} — ` : ""}${escapeHtml(w.talkTitle)}</span>
-              <span class="tl-time">${escapeHtml(w.date)}</span>
+              <span class="tl-time">${escapeHtml(formatDate(w.date))}</span>
             </div>
             <div class="tl-bottom">
               <span class="tl-person">${escapeHtml(w.speaker || "TBD")}${w.speakerCong ? ` (${escapeHtml(w.speakerCong)})` : ""}</span>
@@ -642,7 +661,7 @@ function renderSignIn() {
             <div class="timeline-item highlighted">
               <div class="tl-top">
                 <span class="tl-title">${idx === 0 ? `<span class="next-tag">Next</span>` : ""}${escapeHtml(a.role)}</span>
-                <span class="tl-time">${escapeHtml(a.date)}</span>
+                <span class="tl-time">${escapeHtml(formatDate(a.date))}</span>
               </div>
               <div class="tl-bottom">
                 <span class="tl-hall">${escapeHtml(a.type)}</span>
@@ -668,7 +687,7 @@ function renderSignIn() {
             <div class="timeline-item completed">
               <div class="tl-top">
                 <span class="tl-title">${escapeHtml(a.role)}</span>
-                <span class="tl-time">${escapeHtml(a.date)}</span>
+                <span class="tl-time">${escapeHtml(formatDate(a.date))}</span>
               </div>
               <div class="tl-bottom">
                 <span class="tl-hall">${escapeHtml(a.type)}</span>
